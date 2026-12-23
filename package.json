@@ -1,0 +1,11 @@
+{
+  "name": "ugreen-private-cinema",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix frontend run build && npm --prefix backend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test"
+  }
+}

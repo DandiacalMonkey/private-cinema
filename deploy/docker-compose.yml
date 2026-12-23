@@ -1,0 +1,82 @@
+services:
+  jellyfin:
+    image: nyanmisaka/jellyfin:latest
+    container_name: cinema-jellyfin
+    restart: unless-stopped
+    ports:
+      - "${JELLYFIN_PORT:-8096}:8096"
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:-105}" # render
+      - "${VIDEO_GID:-44}"   # video
+    environment:
+      - TZ=Asia/Shanghai
+      - JELLYFIN_FFmpeg__probesize=50000000
+      - JELLYFIN_FFmpeg__analyzeduration=50000000
+    volumes:
+      - ${DATA_ROOT:-./data}/jellyfin/config:/config
+      - ${DATA_ROOT:-./data}/jellyfin/cache:/cache
+      - ${DATA_ROOT:-./data}/jellyfin/transcodes:/config/transcodes
+      - /usr/share/fonts/opentype/noto:/usr/share/fonts/custom:ro
+      # Strict read-only (:ro) mounts for media roots
+      - ${MEDIA_DIR_1:-/volume1/video}:/media/vol1-media:ro
+      - ${MEDIA_DIR_2:-/volume1/downloads}:/media/vol1-download:ro
+    networks:
+      - cinema-net
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+
+  private-cinema:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: private-cinema:latest
+    container_name: private-cinema
+    restart: unless-stopped
+    depends_on:
+      - jellyfin
+    ports:
+      - "${CINEMA_PORT:-8088}:8088"
+    environment:
+      - TZ=Asia/Shanghai
+      - PORT=8088
+      - JELLYFIN_URL=http://cinema-jellyfin:8096
+      - DATA_DIR=/app/data
+      - MEDIA_ROOT=/media
+    volumes:
+      - ${DATA_ROOT:-./data}/app-data:/app/data
+      # Same read-only (:ro) media roots for in-app visual folder picker
+      - ${MEDIA_DIR_1:-/volume1/video}:/media/vol1-media:ro
+      - ${MEDIA_DIR_2:-/volume1/downloads}:/media/vol1-download:ro
+    networks:
+      - cinema-net
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  speedtest:
+    image: lscr.io/linuxserver/librespeed:latest
+    container_name: cinema-speedtest
+    profiles: ["bench"]
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=10
+      - TZ=Asia/Shanghai
+    ports:
+      - "${SPEEDTEST_PORT:-3000}:80"
+    networks:
+      - cinema-net
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+networks:
+  cinema-net:
+    name: cinema-net
+    driver: bridge

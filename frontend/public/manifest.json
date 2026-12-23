@@ -1,0 +1,19 @@
+{
+  "name": "私人影院 · 绿联 NAS 同步观影",
+  "short_name": "私人影院",
+  "description": "双人异地与局域网 4K 同步观影影院",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
